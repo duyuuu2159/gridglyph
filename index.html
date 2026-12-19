@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline pixel font editor. Draw characters on a 16 × 16 grid and export TrueType, SVG and PNG.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src blob: data:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<title>Gridglyph · Pixel type foundry</title>
+<link rel="stylesheet" href="src/studio.css">
+<script defer src="src/model.js"></script>
+<script defer src="src/orchard.js"></script>
+<script defer src="src/font.js"></script>
+<script defer src="src/labels.js"></script>
+<script defer src="src/studio.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="m4 15 12-12 5 5L9 20l-6 1zM13 6l5 5M4 15l5 5"/></symbol>
+<symbol id="rub" viewBox="0 0 24 24"><path d="M20 20H8l-6-6L14 2l8 8-10 10M7 9l8 8"/></symbol>
+<symbol id="bucket" viewBox="0 0 24 24"><path d="m11 5 8 8-9 8-8-8zM2 13h17M11 10 4 3M21 16q-4 5 0 5 4 0 0-5z"/></symbol>
+<symbol id="line" viewBox="0 0 24 24"><path d="M3 17h4v4H3zM17 3h4v4h-4zM7 17 17 7"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/></symbol>
+<symbol id="flipx" viewBox="0 0 24 24"><path d="M12 3v2m0 3v2m0 3v2m0 3v2M8 6v12H2zM16 6v12h6z"/></symbol>
+<symbol id="flipy" viewBox="0 0 24 24"><path d="M3 12h2m3 0h2m3 0h2m3 0h2M6 8h12V2zM6 16h12v6z"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M21 5v6h-6m6-1a9 9 0 1 0-1 7"/></symbol>
+<symbol id="undoicon" viewBox="0 0 24 24"><path d="M4 4v7h7M4 11q5-6 11-4a7 7 0 0 1 1 13"/></symbol>
+<symbol id="redoicon" viewBox="0 0 24 24"><path d="M20 4v7h-7M20 11Q15 5 9 7a7 7 0 0 0-1 13"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 6h16m-14 0 1 15h10l1-15M9 6V3h6v3m-5 5v6m4-6v6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="new" viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4zM14 3v6h6m-8 2v7m-3.5-3.5h7"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 20V5h7l3 3h8v4M2 20l3-9h17l-3 9z"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M3 3h13l5 5v13H3zM8 3v6h8V3M7 21v-7h10v7"/></symbol>
+<symbol id="tip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.25"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><path d="M4 12h.1M12 12h.1M20 12h.1" stroke-width="3.4"/></symbol>
+</svg>
+<header>
+  <div class="frame top">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+        <path fill="currentColor" d="M16 0h4v7h4v5h5v4h7v4h-7v4h-5v5h-4v7h-4v-7h-4v-5H7v-4H0v-4h7v-4h5V7h4z"/>
+      </svg>
+      Gridglyph
+    </div>
+    <button id="rename" data-label="rename"><span id="family"></span><svg><use href="#pen"/></svg></button>
+    <div class="nav">
+      <button id="files" data-label="file"><svg><use href="#folder"/></svg><span data-t="file"></span></button>
+      <button id="guide" data-label="guide"><svg><use href="#tip"/></svg><span data-t="guide"></span></button>
+      <button id="lang" lang="zh-CN">中文</button>
+      <button id="saveBtn" data-label="save"><svg><use href="#save"/></svg><span data-t="save"></span></button>
+      <button class="primary" id="export"><svg><use href="#down"/></svg><span data-t="export"></span></button>
+    </div>
+  </div>
+</header>
+<main class="frame">
+  <aside class="panel collection" id="collection">
+    <div class="heading"><h2 data-t="glyphs"></h2><span id="total"></span>
+      <button data-label="add" id="add"><svg><use href="#plus"/></svg></button>
+    </div>
+    <label class="find"><svg><use href="#search"/></svg><input id="query" data-label="search" type="search" autocomplete="off" spellcheck="false" maxlength="16"></label>
+    <div id="groups"></div>
+    <div id="alphabet"></div>
+    <p id="nothing" hidden data-t="nothing"></p>
+  </aside>
+  <section id="station" class="panel">
+    <div class="heading">
+      <button data-label="previous" id="previous"><svg><use href="#back"/></svg></button>
+      <h1 id="character"></h1>
+      <button data-label="next" id="next"><svg class="next"><use href="#back"/></svg></button>
+      <span id="unicode"></span><span class="unit">16 × 16</span>
+      <div class="group">
+        <button id="undo" data-label="undo"><svg><use href="#undoicon"/></svg></button>
+        <button id="redo" data-label="redo"><svg><use href="#redoicon"/></svg></button>
+        <button id="more" data-label="more"><svg><use href="#dots"/></svg></button>
+      </div>
+    </div>
+    <div id="tools">
+      <button data-tool="draw" data-label="draw"><svg><use href="#pen"/></svg><span data-t="draw"></span></button>
+      <button data-tool="erase" data-label="erase"><svg><use href="#rub"/></svg><span data-t="erase"></span></button>
+      <button data-tool="fill" data-label="fill"><svg><use href="#bucket"/></svg><span data-t="fill"></span></button>
+      <button data-tool="line" data-label="line"><svg><use href="#line"/></svg><span data-t="line"></span></button>
+      <button data-tool="rect" data-label="rect"><svg><use href="#box"/></svg><span data-t="rect"></span></button>
+      <span></span>
+      <button data-op="flipX" data-label="flipX"><svg><use href="#flipx"/></svg></button>
+      <button data-op="flipY" data-label="flipY"><svg><use href="#flipy"/></svg></button>
+      <button data-op="rotate" data-label="rotate"><svg><use href="#rotate"/></svg></button>
+    </div>
+    <div class="surface">
+      <div id="paper">
+        <canvas id="grid" width="1024" height="1024" tabindex="0" role="application" data-label="grid" aria-describedby="shortcut"></canvas>
+        <div id="baselineRule"></div>
+      </div>
+      <div class="readout"><span id="baseText"></span><span id="dim"></span></div>
+      <div id="shortcuts">
+        <span data-t="nudge"></span>
+        <button data-op="left" data-label="left"><svg><use href="#arrow"/></svg></button>
+        <button data-op="up" data-label="up"><svg><use href="#arrow"/></svg></button>
+        <button data-op="down" data-label="down"><svg><use href="#arrow"/></svg></button>
+        <button data-op="right" data-label="right"><svg><use href="#arrow"/></svg></button>
+        <button id="copy" data-t="copy"></button><button id="paste" data-t="paste"></button><button data-op="clear" data-t="clear"></button>
+      </div>
+    </div>
+    <span id="shortcut" class="sr" data-t="shortcut"></span>
+    <a href="#collection" id="jump" data-t="jump"></a>
+  </section>
+  <aside id="right">
+    <section class="panel proofing">
+      <div class="heading"><h2 data-t="proof"></h2><button id="png"><svg><use href="#down"/></svg>PNG</button></div>
+      <canvas id="proof" width="1280" height="720" data-label="proof"></canvas>
+      <textarea id="sample" rows="2" spellcheck="false" data-label="type" maxlength="128">Aloha,
+Type!</textarea>
+      <div class="tones"><div id="colors"></div><button id="invert" data-t="invert"></button></div>
+      <p id="missing" hidden></p>
+    </section>
+    <section class="panel settings">
+      <h2 data-t="metrics"></h2>
+      <div class="toggle"><button id="auto" data-t="auto"></button><button id="mono" data-t="mono"></button></div>
+      <div id="sliders"></div>
+    </section>
+  </aside>
+</main>
+<footer class="frame"><span data-t="offline"></span><span id="coord" role="status"></span></footer>
+<input id="reader" type="file" hidden accept=".json,application/json">
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="heading"><h2 id="modalTitle"></h2><button id="closeBtn" data-label="close"><svg><use href="#close"/></svg></button></div>
+  <div id="body"></div>
+</dialog>
+<div id="toast" hidden role="status"></div>
+</body>
+</html>

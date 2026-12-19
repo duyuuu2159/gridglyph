@@ -1,0 +1,16 @@
+{
+  "name": "gridglyph",
+  "version": "1.0.0",
+  "description": "A local pixel type foundry. Draw 16×16 glyphs and build real TrueType fonts without dependencies.",
+  "license": "MIT",
+  "keywords": ["pixel-font","typography","truetype","font-editor","offline"],
+  "main": "src/font.js",
+  "bin": { "gridglyph": "tools/render.cjs" },
+  "files": ["src/", "tools/", "docs/", "examples/", "index.html", "README.zh-CN.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/model.test.cjs tests/font.test.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "portable": "node tools/inline.cjs"
+  }
+}

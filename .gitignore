@@ -1,0 +1,6 @@
+dist/
+node_modules/
+gridglyph.html
+*.tgz
+*.ttf
+__pycache__/
