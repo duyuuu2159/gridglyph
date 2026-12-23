@@ -157,14 +157,28 @@ test("directory max glyph lengths fit one 512-character project of dense checker
   a.equal(t.maxp.data.readUInt16BE(4),514);a.equal(t.maxp.data.readUInt16BE(6),512);a.equal(t.maxp.data.readUInt16BE(8),128);
   a.ok(t.glyf.length>65536);a.equal(t.loca.data.readUInt32BE(514*4),t.glyf.length);
 });
-test("CLI writes an exact TTF and SVG to a Unicode path, refusing replacement",t=>{
+test("CLI writes exact TTF and SVG to nested Unicode paths, refusing replacement",t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),"Gridglyph 字库 "));
   const cli=path.resolve(__dirname,"../tools/render.cjs"),project=path.resolve(__dirname,"../examples/orchard.gridglyph.json");
   const run=(...args)=>spawnSync(process.execPath,[cli,...args],{cwd:dir,encoding:"utf8"});
-  const ttf=path.join(dir,"我的 字体.ttf"),svg=path.join(dir,"图集.svg");
-  t.after(()=>{for(const f of [ttf,svg])if(fs.existsSync(f))fs.unlinkSync(f);fs.rmdirSync(dir)});
+  const ttf=path.join(dir,"导出 区","我的 字体.ttf"),svg=path.join(dir,"图集","图集.svg");
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   a.equal(run(project,ttf).status,0);a.deepEqual(fs.readFileSync(ttf),b);
   a.equal(run(project,svg).status,0);a.equal(fs.readFileSync(svg,"utf8"),F.sprite(p));
   fs.writeFileSync(ttf,"keep");const again=run(project,ttf);a.equal(again.status,2);a.equal(fs.readFileSync(ttf,"utf8"),"keep");
   a.equal(run(project,"invalid.gif").status,2);a.equal(run("--help").status,0);
+});
+test("portable HTML builder has help, rejects extra paths, and supports nested Unicode output",t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"Gridglyph HTML "));
+  const cli=path.resolve(__dirname,"../tools/inline.cjs");
+  const run=(...args)=>spawnSync(process.execPath,[cli,...args],{cwd:dir,encoding:"utf8"});
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const help=run("--help");a.equal(help.status,0,help.stderr);a.match(help.stdout,/Usage: node tools\/inline\.cjs/);
+  const extra=run("unused.html","ignored.html");a.equal(extra.status,2);a.doesNotMatch(extra.stderr,/\n\s+at /);
+  a.equal(fs.existsSync(path.join(dir,"unused.html")),false);
+  const out=path.join("我的 文件夹","gridglyph.html");const built=run(out);a.equal(built.status,0,built.stderr);
+  const target=path.join(dir,out);const html=fs.readFileSync(target,"utf8");
+  a.match(html,/Gridglyph/);const again=run(out);a.equal(again.status,2);a.equal(fs.readFileSync(target,"utf8"),html);
+  a.match(again.stderr,/目标已存在/);a.doesNotMatch(again.stderr,/\n\s+at /);
+  const invalid=run(path.join(out,"blocked.html"));a.equal(invalid.status,2);a.doesNotMatch(invalid.stderr,/\n\s+at /);
 });

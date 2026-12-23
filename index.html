@@ -114,7 +114,11 @@
       <textarea id="sample" rows="2" spellcheck="false" data-label="type" maxlength="128">Aloha,
 Type!</textarea>
       <div class="tones"><div id="colors"></div><button id="invert" data-t="invert"></button></div>
-      <p id="missing" hidden></p>
+      <div id="coverage" hidden>
+        <p id="missing" role="status" aria-atomic="true"></p>
+        <button id="addMissing" hidden aria-describedby="missing"></button>
+        <button id="drawNext" hidden></button>
+      </div>
     </section>
     <section class="panel settings">
       <h2 data-t="metrics"></h2>

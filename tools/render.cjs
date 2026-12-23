@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 "use strict";
-const fs=require("node:fs"),M=require("../src/model.js"),Font=require("../src/font.js");
+const fs=require("node:fs"),path=require("node:path"),M=require("../src/model.js"),Font=require("../src/font.js");
 const usage="gridglyph PROJECT.gridglyph.json OUTPUT.ttf|OUTPUT.svg";
 const args=process.argv.slice(2);
 try{
-  if(args.length===1&&args[0]==="--help")console.log(usage);
+  if(args.length===1&&["-h","--help"].includes(args[0]))console.log(usage);
   else{
     if(args.length!==2||!/\.(ttf|svg)$/i.test(args[1]))throw Error(usage);
     const stat=fs.statSync(args[0]);
@@ -12,7 +12,9 @@ try{
     const text=new TextDecoder("utf-8",{fatal:true}).decode(fs.readFileSync(args[0]));
     const p=M.decode(text);
     const data=/\.ttf$/i.test(args[1])?Font.build(p):Font.sprite(p);
-    fs.writeFileSync(args[1],data,{flag:"wx"});
+    const out=path.resolve(args[1]);
+    fs.mkdirSync(path.dirname(out),{recursive:true});
+    fs.writeFileSync(out,data,{flag:"wx"});
     console.log(p.family+" / "+p.glyphs.length+" characters / "+Buffer.byteLength(data)+" bytes");
   }
 }catch(e){

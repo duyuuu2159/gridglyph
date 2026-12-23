@@ -59,6 +59,13 @@ async function run(){
     }
     a.deepEqual(problems,[]);
     await p.setViewportSize(desktop);await click("#lang");
+    await type("#sample","龘龘齉🪷 A");a.match(await p.innerText("#addMissing"),/3/);
+    await click("#addMissing");a.equal(await p.innerText("#total"),"124");
+    a.equal(await p.innerText("#character"),"龘");a.ok(!await p.isVisible("#addMissing"));
+    await click("#drawNext");a.equal(await p.innerText("#character"),"齉");
+    await click("#undo");a.equal(await p.innerText("#total"),"121");a.equal(await p.innerText("#character"),"A");
+    await click("#redo");a.equal(await p.innerText("#total"),"124");await click("#undo");
+    await type("#sample","Aloha,\nType!");
     const initial=orchard();
     const original=await download("orchard.gridglyph.json",()=>click("#saveBtn"));
     a.equal(original.toString(),M.encode(initial));

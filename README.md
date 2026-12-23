@@ -18,6 +18,8 @@ Open the standalone **gridglyph.html** or open **index.html** next to its `src/`
 
 [Real font preview](docs/font-preview.png) · [Small-screen editor](docs/mobile-zh.png) · [Chinese UI](docs/desktop-zh.png)
 
+**Start from a phrase:** Paste your text into the live specimen. Add missing glyphs as blank slots, without overwriting existing drawings. **Edit blank** cycles through the remaining blanks. Undo removes the entire batch before you draw. If the batch would exceed 512 glyphs, nothing is added.
+
 ### Keys
 
 | Input | Action |

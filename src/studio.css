@@ -101,6 +101,10 @@ input::placeholder{color:#9ba2af;opacity:1}
 #colors button:hover{transform:translateY(-2px)}
 #invert{font-size:13px;color:var(--mute);padding-inline:7px}
 #missing,.err{color:#ffae8f;font-size:13px;overflow-wrap:anywhere}
+#coverage{display:flex;flex-wrap:wrap;gap:8px}
+#coverage p{flex-basis:100%}
+#coverage button{border-color:var(--edge);min-height:44px;white-space:normal}
+#addMissing{color:var(--green)}
 .settings{flex:1;justify-content:space-between;gap:20px}
 .toggle{background:var(--field);border:1px solid var(--edge);padding:4px;border-radius:10px}
 .toggle button{flex:1;min-height:33px;color:var(--mute);font-size:14px}

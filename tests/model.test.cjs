@@ -21,6 +21,32 @@ test("code-point entry recognizes BMP, supplementary, private use and hex notati
 test("space, invisible controls, noncharacters and sequences cannot be added",()=>{
   for(const s of [" ","","a b","ab","e\u0301","\u0000","U+007F","U+FDD0","U+FFFF","U+10FFFE","U+00a0","U+110000","U+D800","U+200D","👩‍🎨","U++1234",null])a.equal(M.code(s),null);
 });
+test("specimen missing codes preserve first-use order without duplicates or controls",()=>{
+  const p=M.create();
+  a.deepEqual(M.missingCodes(p,"龘A龘 \n齉\t🪷🪷\u200d\ufe0f"),["龘","齉","🪷"].map(ch=>ch.codePointAt(0)));
+  a.deepEqual(M.missingCodes(p,"A\u0000\u00a0\ud800\uffff"),[]);
+});
+test("batch creation leaves existing strokes alone and allocates independent blanks",()=>{
+  const p=orchard(),before=M.encode(p),batch=M.blankGlyphs(p,"龘龘齉 A");
+  a.equal(batch.length,2);a.equal(M.encode(p),before);
+  batch[0].rows[0]=7;a.equal(batch[1].rows[0],0);
+  p.glyphs.push(...batch);a.deepEqual(M.blankGlyphs(p,"龘齉"),[]);
+  a.equal(M.decode(M.encode(p)).glyphs.length,123);
+});
+test("batch capacity is all or nothing at the 512 glyph limit",()=>{
+  const p=M.create();
+  p.glyphs=Array.from({length:511},(_,i)=>({cp:0xe000+i,rows:M.blank()}));
+  const before=M.encode(p);
+  invalid(()=>M.blankGlyphs(p,"甲乙"),"count");a.equal(M.encode(p),before);
+  p.glyphs.push(...M.blankGlyphs(p,"甲甲"));a.equal(p.glyphs.length,512);
+  a.deepEqual(M.blankGlyphs(p,"甲"),[]);
+});
+test("one undo restores the entire specimen batch and the prior selection",()=>{
+  const p=M.create(),h=new M.History();h.push(p,65);
+  p.glyphs.push(...M.blankGlyphs(p,"甲乙"));const old=h.step(p,"甲".codePointAt(0));
+  a.deepEqual(old,{project:M.create(),cp:65});
+  a.equal(h.step(old.project,old.cp,true).project.glyphs.length,3);
+});
 test("family labels allow Chinese and numbers",()=>{
   for(const name of ["Orchard Pixel","字体 16","One-2.3_test","A","星"])a.equal(M.family(name),name);
 });
@@ -122,4 +148,11 @@ test("history restores a deep snapshot, selected character and redo branch",()=>
 test("history capacity drops only the oldest snapshots",()=>{
   const h=new M.History(2),p=M.create();h.push(p,65);h.push(p,66);h.push(p,67);
   a.equal(h.step(p,68).cp,67);a.equal(h.step(p,67).cp,66);a.equal(h.step(p,66),null);
+});
+test("history capacity is a safe nonnegative integer and zero disables snapshots",()=>{
+  for(const max of [-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1,"2",null])
+    invalid(()=>new M.History(max),"history");
+  const h=new M.History(0),p=M.create();h.push(p,65);
+  a.equal(h.step(p,65),null);a.equal(h.step(p,65,true),null);
+  a.deepEqual(h.past,[]);a.deepEqual(h.future,[]);
 });

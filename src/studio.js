@@ -170,7 +170,7 @@
   }
   function specimen(){
     const p=state.project,lines=$("sample").value.split("\n");
-    const unknown=new Set(),marks=[];
+    const unknown=new Set(),empty=new Set(),marks=[];
     let max=0;
     for(const [row,line] of lines.entries()){
       let x=0;
@@ -179,12 +179,13 @@
         if(!g){
           const width=p.mono?16+p.gap:p.space;
           if(ch!==" "){
+            if(!M.validCode(id)||/\p{Variation_Selector}/u.test(ch))continue;
             unknown.add(ch);marks.push({x,y:row*18,missing:true});x+=p.mono?width:12+p.gap;
           }else x+=width;
           continue;
         }
         const rows=id===state.selected&&ghost?ghost:g.rows;
-        if(!rows.some(Boolean))unknown.add(ch);
+        if(!rows.some(Boolean)){unknown.add(ch);empty.add(id)}
         const m=M.metrics(p,rows);
         marks.push({rows,x:x+m.shift,y:row*18});x+=m.advance;
       }
@@ -201,8 +202,15 @@
       }else dots(paper,q.rows,q.x,q.y,color);
     }
     paper.restore();
-    $("missing").hidden=!unknown.size;
-    $("missing").textContent=t.missing+[...unknown].slice(0,12).join(" ")+(unknown.size>12?" …":"");
+    const count=unknown.size-empty.size,remaining=M.limit-p.glyphs.length;
+    $("coverage").hidden=!unknown.size;
+    $("missing").textContent=t.missing+[...unknown].slice(0,12).join(" ")+(unknown.size>12?" …":"")+
+      (count>remaining?t.capacity(remaining):"");
+    $("addMissing").hidden=count===0;
+    $("addMissing").disabled=count>remaining;
+    $("addMissing").textContent=t.addMissing(count);
+    $("drawNext").hidden=!empty.size;
+    $("drawNext").textContent=t.drawNext(empty.size);
     [...$("colors").children].forEach((b,i)=>press(b,i===state.color));
     press($("invert"),state.reversed);
   }
@@ -340,6 +348,27 @@
   $("query").oninput=()=>{state.group=0;gallery(false);$("alphabet").scrollTop=0};
   $("query").onkeydown=e=>{if(e.key==="Enter"&&glyphList().length)choose(glyphList()[0].cp,true)};
   $("sample").oninput=specimen;
+  function focusGlyph(cp){
+    if(!buttons.has(cp)){state.group=0;$("query").value="";gallery(false)}
+    choose(cp,true);
+    grid.focus({preventScroll:true});
+  }
+  $("addMissing").onclick=()=>{
+    const newGlyphs=M.blankGlyphs(state.project,$("sample").value);
+    if(!newGlyphs.length)return;
+    change(p=>{
+      p.glyphs.push(...newGlyphs);
+      p.glyphs.sort((a,b)=>a.cp-b.cp);
+      state.selected=newGlyphs[0].cp;
+    },true);
+    focusGlyph(state.selected);
+    toast(t.added(newGlyphs.length));
+  };
+  $("drawNext").onclick=()=>{
+    const codes=[...new Set(Array.from($("sample").value,ch=>ch.codePointAt(0)))];
+    const blanks=codes.filter(cp=>index.has(cp)&&!index.get(cp).rows.some(Boolean));
+    if(blanks.length)focusGlyph(blanks[(blanks.indexOf(state.selected)+1)%blanks.length]);
+  };
   $("lang").onclick=()=>{lang=lang==="zh"?"en":"zh";translate()};
   $("invert").onclick=()=>{state.reversed=!state.reversed;specimen()};
   $("auto").onclick=()=>change(p=>{p.mono=false});

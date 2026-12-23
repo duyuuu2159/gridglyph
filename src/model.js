@@ -41,6 +41,23 @@
   function create(name="Untitled"){
     return validate({format,family:name,baseline:13,gap:2,space:6,mono:false,glyphs:[{cp:65,rows:blank()}]});
   }
+  // Keep the specimen's first-use order. A blank slot still belongs to
+  // the user, so never overwrite it or create a duplicate for it.
+  function missingCodes(project,text){
+    requireValid(typeof text==="string","code");
+    const seen=new Set(project.glyphs.map(g=>g.cp)),codes=[];
+    for(const ch of text){
+      const cp=ch.codePointAt(0);
+      if(seen.has(cp)||!validCode(cp)||/\p{Variation_Selector}/u.test(ch))continue;
+      seen.add(cp);codes.push(cp);
+    }
+    return codes;
+  }
+  function blankGlyphs(project,text){
+    const codes=missingCodes(project,text);
+    requireValid(project.glyphs.length+codes.length<=limit,"count");
+    return codes.map(cp=>({cp,rows:blank()}));
+  }
   function encode(p){
     validate(p);
     const {family,baseline,gap,space,mono}=p;
@@ -124,8 +141,14 @@
     return {box,advance:(p.mono?16:box.width)+p.gap,shift:(p.mono?0:-box.left)+Math.floor(p.gap/2)};
   }
   class History{
-    constructor(max=100){this.max=max;this.past=[];this.future=[]}
-    push(p,cp){this.past.push([encode(p),cp]);if(this.past.length>this.max)this.past.shift();this.future=[]}
+    constructor(max=100){
+      requireValid(Number.isSafeInteger(max)&&max>=0,"history");
+      this.max=max;this.past=[];this.future=[];
+    }
+    push(p,cp){
+      if(!this.max){this.future=[];return}
+      this.past.push([encode(p),cp]);if(this.past.length>this.max)this.past.shift();this.future=[];
+    }
     step(p,cp,forward=false){
       const [from,to]=forward?[this.future,this.past]:[this.past,this.future];
       if(!from.length)return null;
@@ -134,5 +157,5 @@
       return {project:decode(text),cp:selected};
     }
   }
-  return Object.freeze({size,limit,format,create,validCode,code,label,family,validate,encode,decode,at,blank,plot,stroke,transform,bounds,metrics,History});
+  return Object.freeze({size,limit,format,create,validCode,code,label,family,validate,missingCodes,blankGlyphs,encode,decode,at,blank,plot,stroke,transform,bounds,metrics,History});
 });
