@@ -1,3 +1,5 @@
+> **维护地址已变更。** [查看新版源码和文档](https://github.com/duyuuu2159/duyu-offline/blob/main/apps/gridglyph/README.zh-CN.md) · 本仓库保留原有版本与提交记录。
+
 # Gridglyph · 像素字库工坊
 
 [English](README.md) · [格式与算法](docs/format.md) · [示例工程](examples/orchard.gridglyph.json) · [MIT](LICENSE)

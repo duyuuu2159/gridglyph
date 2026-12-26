@@ -1,3 +1,5 @@
+> **Development has moved.** [Open the maintained project](https://github.com/duyuuu2159/duyu-offline/tree/main/apps/gridglyph). This repository preserves the original versions and history.
+
 # Gridglyph
 
 [简体中文](README.zh-CN.md) · [How the font is built](docs/format.md) · [Starter typeface](examples/orchard.gridglyph.json) · [MIT](LICENSE)
